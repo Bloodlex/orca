@@ -48,8 +48,9 @@ it('selects in place only where the selection tab can still reach the reply shee
     drawnProse: [text('Done.')]
   } as const
   expect(replyLongPressSelectsText(row)).toBe(true)
-  // Native screens read no page selection.
+  // Native screens read no page selection. Android keeps the sheet so a scroll flick cannot select.
   expect(replyLongPressSelectsText({ ...row, platform: 'ios' })).toBe(false)
+  expect(replyLongPressSelectsText({ ...row, platform: 'android' })).toBe(false)
   // No tab (a prompt owns the input, a queued edit, a group room): the sheet keeps Copy message and Fork.
   expect(replyLongPressSelectsText({ ...row, tabOffered: false })).toBe(false)
   expect(replyLongPressSelectsText({ ...row, role: 'user' })).toBe(false)
