@@ -1,6 +1,6 @@
 import { useContext, useEffect, type RefObject } from 'react'
 import { Alert, Pressable, Text, View, type TextInputInstance } from 'react-native'
-import { Ellipsis } from 'lucide-react-native'
+import { Ellipsis, X } from 'lucide-react-native'
 import { useMobileTranslation } from '../../../../i18n/use-mobile-translation'
 import { translate } from '../../../../i18n/mobile-i18n'
 import { useMobileCopyFeedback } from '../../../../platform/clipboard/use-mobile-copy-feedback'
@@ -14,6 +14,11 @@ import {
   clearMobileNativeChatSelection,
   useMobileNativeChatSelectionQuote
 } from './use-mobile-native-chat-selection-quote'
+import {
+  clearSelectionReplyPreview,
+  setSelectionReplyPreview,
+  useSelectionReplyPreview
+} from './mobile-native-chat-selection-reply-preview'
 import {
   appendNativeChatQuote,
   formatNativeChatQuote
@@ -82,13 +87,12 @@ export function MobileNativeChatQuoteTab({
       label: t('chat.selectionQuote.reply', 'Reply'),
       hint: t(
         'chat.selectionQuote.replyHint',
-        'Quotes the selected text in your message and opens the keyboard'
+        'Shows the selected text above your draft. Cancel leaves the draft unchanged.'
       ),
       onPress: () => {
-        appendQuote()
-        // A second tap must not quote it again while the focus moves.
+        // Keep the draft. Cancel drops this preview; the send appends only this passage.
+        setSelectionReplyPreview({ text: quote.text, replyId: replyId })
         clearMobileNativeChatSelection()
-        // In the tap itself: iOS opens the keyboard only for a focus the gesture made.
         fieldRef.current?.focus()
       }
     }
@@ -166,3 +170,35 @@ export const quoteTabStylesSheet = themedStyleSheet((colors) => ({
     backgroundColor: colors.translucentFill
   }
 }))
+
+/** The selected passage, held until send or cancel. Cancel does not touch the draft. */
+export function MobileNativeChatSelectionReplyPreview(): React.JSX.Element | null {
+  const preview = useSelectionReplyPreview()
+  const colors = useMobileColors()
+  const styles = useThemedStyles(quoteTabStylesSheet)
+  const queuedMessageStyles = useThemedStyles(queuedMessageStylesSheet)
+  const t = useMobileTranslation()
+  if (preview === null) {
+    return null
+  }
+  return (
+    <View
+      style={[queuedMessageStyles.box, queuedMessageStyles.composerTab]}
+      testID="selection-reply-preview"
+    >
+      <View style={styles.line}>
+        <Text style={styles.text} numberOfLines={2}>
+          {preview.text.replace(/\s+/g, ' ')}
+        </Text>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={t('components.native-chat.reply.cancel', 'Cancel reply')}
+          onPress={clearSelectionReplyPreview}
+          style={({ pressed }) => [styles.action, pressed && styles.pressed]}
+        >
+          <X size={18} color={colors.textMuted} />
+        </Pressable>
+      </View>
+    </View>
+  )
+}

@@ -7,7 +7,11 @@ import { useThemedStyles } from '../../../../theme/themed-styles'
 import { useMobileColors } from '../../../../theme/use-mobile-color-scheme'
 import { paddedIconButton } from '../../../../components/code-presentation/MobileSourceCopyButton'
 import { queuedMessageStylesSheet } from '../../input/queued-messages/mobile-native-chat-queued-message-styles'
-import { MobileNativeChatQuoteTab, quoteTabStylesSheet } from '../quotes/MobileNativeChatQuoteTab'
+import {
+  MobileNativeChatQuoteTab,
+  MobileNativeChatSelectionReplyPreview,
+  quoteTabStylesSheet
+} from '../quotes/MobileNativeChatQuoteTab'
 import type { MobileNativeChatHiddenCharacters } from './use-mobile-native-chat-hidden-characters'
 import { hiddenCharacterRemovalNotice } from '../../../../../../src/shared/text/prompt-hidden-characters'
 
@@ -33,6 +37,7 @@ export function MobileNativeChatEdgeTabs({
   const t = useMobileTranslation()
   return (
     <>
+      {editSession ? null : <MobileNativeChatSelectionReplyPreview />}
       {editSession ? null : (
         <MobileNativeChatQuoteTab
           value={value}
